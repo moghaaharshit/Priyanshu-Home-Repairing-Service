@@ -1,0 +1,2277 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Priyanshu Home Service — AC, Refrigerator & Microwave Repairing at Your Doorstep</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Poppins for exact rounded geometric typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS v4 Browser CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <!-- React 18 CDN & Babel Standalone -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      --navy-dark: #0b2545;
+      --navy-mid: #0e3460;
+      --brand-orange: #f36b08;
+      --brand-orange-hover: #dd5d00;
+      --brand-green: #18a947;
+      --brand-green-hover: #138f3b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #fafbfd;
+      color: #0b2545;
+    }
+
+    h1, h2, h3, .font-heading {
+      font-family: 'Poppins', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Cool AC Airflow Keyframes */
+    @keyframes airFlowWave {
+      0% {
+        opacity: 0.25;
+        transform: translateY(-4px) scaleY(0.92);
+      }
+      50% {
+        opacity: 0.85;
+        transform: translateY(6px) scaleY(1.06);
+      }
+      100% {
+        opacity: 0.25;
+        transform: translateY(-4px) scaleY(0.92);
+      }
+    }
+
+    @keyframes airParticle {
+      0% {
+        opacity: 0;
+        transform: translate(0, 0) scale(0.7);
+      }
+      35% {
+        opacity: 0.85;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-18px, 44px) scale(1.1);
+      }
+    }
+
+    @keyframes subtleFloat {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-5px);
+      }
+    }
+
+    @keyframes warmGlow {
+      0%, 100% {
+        opacity: 0.82;
+        filter: brightness(1);
+      }
+      50% {
+        opacity: 1;
+        filter: brightness(1.14);
+      }
+    }
+
+    @keyframes buttonShine {
+      0% {
+        transform: translateX(-130%) skewX(-20deg);
+      }
+      100% {
+        transform: translateX(260%) skewX(-20deg);
+      }
+    }
+
+    @keyframes arrowNudge {
+      0%, 100% {
+        transform: translateX(0);
+      }
+      50% {
+        transform: translateX(4px);
+      }
+    }
+
+    .ac-air-stream {
+      animation: airFlowWave 3.2s ease-in-out infinite;
+      transform-origin: top center;
+    }
+
+    .ac-air-stream-delayed {
+      animation: airFlowWave 3.2s ease-in-out 1.4s infinite;
+      transform-origin: top center;
+    }
+
+    .ac-particle-1 {
+      animation: airParticle 2.8s ease-out infinite;
+    }
+    .ac-particle-2 {
+      animation: airParticle 3.1s ease-out 0.9s infinite;
+    }
+    .ac-particle-3 {
+      animation: airParticle 2.6s ease-out 1.7s infinite;
+    }
+
+    .microwave-cavity-glow {
+      animation: warmGlow 2.8s ease-in-out infinite;
+    }
+
+    .btn-shine {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-shine::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 42%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      transform: translateX(-130%) skewX(-20deg);
+    }
+    .btn-shine:hover::after {
+      animation: buttonShine 0.85s ease forwards;
+    }
+
+    .step-arrow-anim {
+      animation: arrowNudge 2.2s ease-in-out infinite;
+    }
+
+    /* Scroll Reveal Utility Transitions */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 9px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-orange-500 selection:text-white">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useCallback, useId } = React;
+
+    /* ==========================================
+       SMOOTH SCROLL HELPER WITH STICKY OFFSET
+    ========================================== */
+    const smoothScrollTo = (id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const headerOffset = 82;
+      const elementPosition = el.getBoundingClientRect().top + window.pageYOffset;
+      const offsetPosition = Math.max(0, elementPosition - headerOffset);
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: 'smooth'
+      });
+    };
+
+    /* ==========================================
+       SCROLL REVEAL HOOK
+    ========================================== */
+    function useScrollReveal(delay = 0) {
+      const ref = useRef(null);
+      const [visible, setVisible] = useState(false);
+
+      useEffect(() => {
+        const node = ref.current;
+        if (!node) return;
+        const observer = new IntersectionObserver(
+          ([entry]) => {
+            if (entry.isIntersecting) {
+              setTimeout(() => setVisible(true), delay);
+              observer.unobserve(node);
+            }
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+        );
+        observer.observe(node);
+        return () => observer.disconnect();
+      }, [delay]);
+
+      return [ref, visible];
+    }
+
+    /* ==========================================
+       BRAND LOGO COMPONENT (House + Orange Wrench)
+    ========================================== */
+    function BrandLogo({ size = 'md', onDark = false }) {
+      const isSmall = size === 'sm';
+      return (
+        <div className="flex items-center gap-2.5 select-none">
+          <svg
+            viewBox="0 0 56 52"
+            className={isSmall ? "w-8 h-8 shrink-0" : "w-11 h-10 shrink-0"}
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            {/* House Roof & Left/Right Walls */}
+            <path
+              d="M7 25.5L28 7.5L49 25.5"
+              stroke={onDark ? "#FFFFFF" : "#0B2545"}
+              strokeWidth="5.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M13.5 21.5V41.5C13.5 43.1569 14.8431 44.5 16.5 44.5H23"
+              stroke={onDark ? "#FFFFFF" : "#0B2545"}
+              strokeWidth="4.8"
+              strokeLinecap="round"
+            />
+            <path
+              d="M42.5 21.5V41.5C42.5 43.1569 41.1569 44.5 39.5 44.5H31"
+              stroke={onDark ? "#FFFFFF" : "#0B2545"}
+              strokeWidth="4.8"
+              strokeLinecap="round"
+            />
+            {/* Chimney accent */}
+            <path
+              d="M38 11V16.5"
+              stroke={onDark ? "#FFFFFF" : "#0B2545"}
+              strokeWidth="4.4"
+              strokeLinecap="round"
+            />
+            {/* Vibrant Orange Diagonal Wrench inside House */}
+            <path
+              d="M15 44L29.5 29.5"
+              stroke="#F36B08"
+              strokeWidth="6.2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M35.8 20.2C33.1 19.4 30.1 20.1 28.1 22.1C25.7 24.5 25.4 28.2 27.2 31L31 34.8C33.8 36.6 37.5 36.3 39.9 33.9C41.9 31.9 42.6 28.9 41.8 26.2L37.4 30.6L33.5 29.5L32.4 25.6L36.8 21.2L35.8 20.2Z"
+              fill="#F36B08"
+            />
+            <circle cx="15.5" cy="43.5" r="2.2" fill="#FFFFFF" />
+          </svg>
+          <div className="leading-none">
+            <div
+              className={`font-heading font-extrabold tracking-tight ${
+                isSmall ? 'text-base' : 'text-[22px]'
+              } ${onDark ? 'text-white' : 'text-[#0B2545]'}`}
+            >
+              Priyanshu
+            </div>
+            <div
+              className={`font-heading font-bold tracking-tight mt-0.5 ${
+                isSmall ? 'text-[10px]' : 'text-[13.5px]'
+              } text-[#F36B08]`}
+            >
+              Home Service
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ==========================================
+       COMMON ICONS (Phone, WhatsApp, Snowflake, etc.)
+    ========================================== */
+    const PhoneIcon = ({ className = "w-4 h-4" }) => (
+      <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+        <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1.003 1.003 0 011.01-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
+      </svg>
+    );
+
+    const WhatsAppIcon = ({ className = "w-4 h-4" }) => (
+      <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.13-.96-.31-1.65-.61-2.91-1.26-4.81-4.19-4.96-4.38-.14-.19-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.65-.15.27.1 1.69.8 1.98.94.29.15.48.22.56.34.07.12.07.7-.17 1.38z" />
+      </svg>
+    );
+
+    const SnowflakeIcon = ({ className = "w-6 h-6" }) => (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        <line x1="12" y1="2" x2="12" y2="22" />
+        <line x1="2" y1="12" x2="22" y2="12" />
+        <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+        <line x1="19.07" y1="4.93" x2="4.93" y2="19.07" />
+        <polyline points="9 4 12 7 15 4" />
+        <polyline points="15 20 12 17 9 20" />
+        <polyline points="4 9 7 12 4 15" />
+        <polyline points="20 15 17 12 20 9" />
+      </svg>
+    );
+
+    const MicrowaveBadgeIcon = ({ className = "w-6 h-6" }) => (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        <rect x="2" y="5" width="20" height="14" rx="2.5" />
+        <rect x="5" y="8" width="10" height="8" rx="1" />
+        <line x1="18" y1="8.5" x2="18.01" y2="8.5" strokeWidth="2.5" />
+        <line x1="18" y1="11.5" x2="18.01" y2="11.5" strokeWidth="2.5" />
+        <line x1="18" y1="14.5" x2="18.01" y2="14.5" strokeWidth="2.5" />
+      </svg>
+    );
+
+    /* ==========================================
+       STUDIO APPLIANCE & TECHNICIAN GRAPHICS
+    ========================================== */
+
+    /* 1. Realistic 3D Split AC Unit with Animated Cool Air Waves */
+    function SplitACGraphic({ showAirflow = true, className = "" }) {
+      const uid = useId().replace(/:/g, '');
+      return (
+        <div className={`relative select-none ${className}`}>
+          <svg
+            viewBox={showAirflow ? "0 0 380 185" : "22 4 342 112"}
+            className="w-full h-auto drop-shadow-[0_14px_22px_rgba(15,38,72,0.14)]"
+            fill="none"
+          >
+            <defs>
+              <linearGradient id={`acBodyFront-${uid}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#FFFFFF" />
+                <stop offset="62%" stopColor="#F5F8FC" />
+                <stop offset="88%" stopColor="#E1E8F2" />
+                <stop offset="100%" stopColor="#CBD6E4" />
+              </linearGradient>
+              <linearGradient id={`acSideRight-${uid}`} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#E4ECF5" />
+                <stop offset="100%" stopColor="#B8C6D8" />
+              </linearGradient>
+              <linearGradient id={`coolAirStream-${uid}`} x1="180" y1="95" x2="155" y2="182" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#22A8FF" stopOpacity="0.62" />
+                <stop offset="55%" stopColor="#60C5FF" stopOpacity="0.3" />
+                <stop offset="100%" stopColor="#BAE6FD" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id={`coolAirRay-${uid}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#0EA5E9" stopOpacity="0.7" />
+                <stop offset="100%" stopColor="#7DD3FC" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+
+            {/* Cool Blue Airflow Mist & Rays (Animated) */}
+            {showAirflow && (
+              <g className="ac-air-stream">
+                <polygon points="56,102 316,86 290,182 18,182" fill={`url(#coolAirStream-${uid})`} />
+                <path d="M88 104 Q76 142 52 176" stroke={`url(#coolAirRay-${uid})`} strokeWidth="4" strokeLinecap="round" />
+                <path d="M132 101 Q120 142 98 178" stroke={`url(#coolAirRay-${uid})`} strokeWidth="4.5" strokeLinecap="round" />
+                <path d="M178 98 Q166 140 144 178" stroke={`url(#coolAirRay-${uid})`} strokeWidth="4.5" strokeLinecap="round" />
+                <path d="M225 95 Q214 137 194 176" stroke={`url(#coolAirRay-${uid})`} strokeWidth="4.5" strokeLinecap="round" />
+                <path d="M272 91 Q262 133 244 172" stroke={`url(#coolAirRay-${uid})`} strokeWidth="4" strokeLinecap="round" />
+              </g>
+            )}
+
+            {showAirflow && (
+              <g className="ac-air-stream-delayed">
+                <circle cx="115" cy="128" r="2.5" fill="#38BDF8" className="ac-particle-1" />
+                <circle cx="185" cy="122" r="3" fill="#0EA5E9" className="ac-particle-2" />
+                <circle cx="240" cy="118" r="2.5" fill="#38BDF8" className="ac-particle-3" />
+              </g>
+            )}
+
+            {/* Wall Soft Shadow */}
+            <path d="M40 34 L344 16 L354 88 L46 108 Z" fill="#0F294E" opacity="0.12" transform="translate(4, 7)" />
+
+            {/* Right 3D Side Depth Panel */}
+            <path
+              d="M335 12 L354 20 C357 22 358 26 358 32 L356 76 C355 83 351 87 344 89 L333 90 Z"
+              fill={`url(#acSideRight-${uid})`}
+            />
+
+            {/* Main Curved White Split AC Chassis */}
+            <path
+              d="M36 32 C36 25 41 21 49 20 L332 8 C338 8 342 12 342 19 L341 72 C341 82 335 88 325 90 L52 106 C42 106 36 101 35 92 Z"
+              fill={`url(#acBodyFront-${uid})`}
+              stroke="#DCE5F0"
+              strokeWidth="1.2"
+            />
+
+            {/* Front Panel Seam & Chrome Accent Strip */}
+            <path d="M37 64 L340 49" stroke="#CBD5E1" strokeWidth="1.4" />
+            <path d="M168 52 L212 50" stroke="#64748B" strokeWidth="2.8" strokeLinecap="round" />
+
+            {/* Subtle Digital LED Display */}
+            <rect x="284" y="34" width="26" height="11" rx="3" fill="#0F172A" opacity="0.78" />
+            <text x="297" y="42.5" textAnchor="middle" fill="#38BDF8" fontSize="7.5" fontWeight="700" fontFamily="monospace">
+              18°
+            </text>
+            <circle cx="316" cy="39.5" r="2" fill="#22C55E" />
+
+            {/* Dark Open Air Vent & Louver Blades */}
+            <path d="M48 92 L329 76 L323 87 L52 103 Z" fill="#0F1E36" />
+            <path d="M50 96 L326 80 L322 84 L53 100 Z" fill="#475569" />
+            {[80, 115, 150, 185, 220, 255, 290].map((x, idx) => (
+              <line
+                key={idx}
+                x1={x}
+                y1={91 - idx * 2}
+                x2={x - 3}
+                y2={98 - idx * 2}
+                stroke="#334155"
+                strokeWidth="2"
+              />
+            ))}
+          </svg>
+        </div>
+      );
+    }
+
+    /* 2. Realistic 3D Brushed Stainless Steel Double-Door Refrigerator */
+    function RefrigeratorGraphic({ cropped = false, className = "" }) {
+      const uid = useId().replace(/:/g, '');
+      return (
+        <div className={`relative select-none ${className}`}>
+          <svg
+            viewBox={cropped ? "16 4 232 184" : "0 0 260 365"}
+            className="w-full h-auto drop-shadow-[0_18px_28px_rgba(15,35,66,0.18)]"
+            fill="none"
+          >
+            <defs>
+              <linearGradient id={`fridgeFront-${uid}`} x1="0" y1="0" x2="1" y2="0.2">
+                <stop offset="0%" stopColor="#CFD6DF" />
+                <stop offset="28%" stopColor="#EEF2F7" />
+                <stop offset="56%" stopColor="#B8C2CE" />
+                <stop offset="85%" stopColor="#9AA6B5" />
+                <stop offset="100%" stopColor="#8492A4" />
+              </linearGradient>
+              <linearGradient id={`fridgeLeftSide-${uid}`} x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#556171" />
+                <stop offset="100%" stopColor="#7B8798" />
+              </linearGradient>
+              <linearGradient id={`chromeHandle-${uid}`} x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#F8FAFC" />
+                <stop offset="50%" stopColor="#CBD5E1" />
+                <stop offset="100%" stopColor="#64748B" />
+              </linearGradient>
+            </defs>
+
+            {/* Left 3D Perspective Side Wall */}
+            <polygon
+              points="26,22 72,8 72,358 26,348"
+              fill={`url(#fridgeLeftSide-${uid})`}
+            />
+
+            {/* Upper Freezer Door */}
+            <polygon
+              points="72,8 238,18 238,158 72,155"
+              fill={`url(#fridgeFront-${uid})`}
+              stroke="#94A3B8"
+              strokeWidth="0.8"
+            />
+
+            {/* Specular Vertical Highlight */}
+            <polygon
+              points="108,10 142,12 142,356 108,356"
+              fill="#FFFFFF"
+              opacity="0.24"
+            />
+
+            {/* Middle Freezer/Fridge Gap Recess */}
+            <polygon points="72,154 238,157 238,165 72,163" fill="#334155" />
+            <line x1="72" y1="164" x2="238" y2="166" stroke="#E2E8F0" strokeWidth="1.5" />
+
+            {/* Lower Refrigerator Main Door */}
+            <polygon
+              points="72,165 238,166 238,356 72,358"
+              fill={`url(#fridgeFront-${uid})`}
+              stroke="#94A3B8"
+              strokeWidth="0.8"
+            />
+
+            {/* Sculpted Chrome Handle - Upper Door */}
+            <path
+              d="M88 46 C81 46 80 54 80 86 C80 120 81 136 88 136 L93 136 C88 136 87 120 87 86 C87 54 88 46 93 46 Z"
+              fill={`url(#chromeHandle-${uid})`}
+              stroke="#64748B"
+              strokeWidth="0.8"
+            />
+
+            {/* Sculpted Chrome Handle - Lower Door */}
+            <path
+              d="M88 182 C81 182 80 194 80 245 C80 296 81 312 88 312 L93 312 C88 312 87 296 87 245 C87 194 88 182 93 182 Z"
+              fill={`url(#chromeHandle-${uid})`}
+              stroke="#64748B"
+              strokeWidth="0.8"
+            />
+
+            {/* Subtle Brand Badge Center-Top */}
+            <rect x="148" y="34" width="28" height="5" rx="1.5" fill="#64748B" opacity="0.65" />
+
+            {/* Authentic Indian BEE 5-Star Power Savings Sticker (Top-Right) */}
+            <g transform="translate(204, 34)">
+              <rect x="0" y="0" width="20" height="30" rx="2" fill="#FEF08A" stroke="#CA8A04" strokeWidth="0.8" />
+              <path d="M2 10 A8 8 0 0 1 18 10" stroke="#DC2626" strokeWidth="2.5" fill="none" />
+              <rect x="2" y="11" width="16" height="4" rx="0.8" fill="#15803D" />
+              <rect x="3" y="17" width="14" height="2" fill="#854D0E" opacity="0.6" />
+              <rect x="3" y="21" width="14" height="2" fill="#854D0E" opacity="0.5" />
+              <rect x="4" y="25" width="12" height="2.5" fill="#1D4ED8" opacity="0.7" />
+            </g>
+          </svg>
+        </div>
+      );
+    }
+
+    /* 3. Realistic Digital Microwave Oven (with optional Warm Glowing Food Cavity) */
+    function MicrowaveGraphic({ glowing = false, className = "" }) {
+      const uid = useId().replace(/:/g, '');
+      return (
+        <div className={`relative select-none ${className}`}>
+          <svg viewBox="14 8 252 154" className="w-full h-auto drop-shadow-[0_14px_20px_rgba(15,30,55,0.2)]" fill="none">
+            <defs>
+              <linearGradient id={`mwSilverFrame-${uid}`} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#E2E8F0" />
+                <stop offset="45%" stopColor="#CBD5E1" />
+                <stop offset="100%" stopColor="#94A3B8" />
+              </linearGradient>
+              <linearGradient id={`mwDarkGlass-${uid}`} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#1E293B" />
+                <stop offset="50%" stopColor="#0F172A" />
+                <stop offset="100%" stopColor="#1E293B" />
+              </linearGradient>
+              <radialGradient id={`mwWarmCavity-${uid}`} cx="50%" cy="56%" r="54%">
+                <stop offset="0%" stopColor="#FDE047" />
+                <stop offset="45%" stopColor="#FB923C" />
+                <stop offset="82%" stopColor="#9A3412" />
+                <stop offset="100%" stopColor="#1C1917" />
+              </radialGradient>
+            </defs>
+
+            {/* Bottom Shadow & Feet */}
+            <ellipse cx="142" cy="156" rx="116" ry="5" fill="#0F172A" opacity="0.25" />
+            <rect x="36" y="147" width="18" height="6" rx="2" fill="#1E293B" />
+            <rect x="226" y="147" width="18" height="6" rx="2" fill="#1E293B" />
+
+            {/* Outer Brushed Steel Body */}
+            <rect
+              x="22"
+              y="14"
+              width="236"
+              height="135"
+              rx="7"
+              fill={`url(#mwSilverFrame-${uid})`}
+              stroke="#64748B"
+              strokeWidth="1.4"
+            />
+
+            {/* Inner Black Front Facia */}
+            <rect x="29" y="20" width="166" height="123" rx="4" fill="#111827" />
+
+            {/* Viewing Window (Dark Glass OR Glowing Warm Cavity) */}
+            <rect
+              x="44"
+              y="33"
+              width="126"
+              height="94"
+              rx="5"
+              fill={glowing ? `url(#mwWarmCavity-${uid})` : `url(#mwDarkGlass-${uid})`}
+              className={glowing ? "microwave-cavity-glow" : ""}
+              stroke="#334155"
+              strokeWidth="1.5"
+            />
+
+            {glowing ? (
+              <g className="microwave-cavity-glow">
+                <line x1="60" y1="35" x2="48" y2="124" stroke="#7C2D12" strokeWidth="0.8" opacity="0.45" />
+                <line x1="154" y1="35" x2="166" y2="124" stroke="#7C2D12" strokeWidth="0.8" opacity="0.45" />
+                <ellipse cx="107" cy="108" rx="40" ry="8" fill="#FEF3C7" opacity="0.85" />
+                <circle cx="96" cy="99" r="9" fill="#F59E0B" />
+                <circle cx="110" cy="96" r="10.5" fill="#FB923C" />
+                <circle cx="121" cy="101" r="8.5" fill="#F59E0B" />
+                <ellipse cx="108" cy="104" rx="27" ry="5.5" fill="#FDE68A" opacity="0.7" />
+              </g>
+            ) : (
+              <polygon points="52,35 88,35 62,125 46,125" fill="#FFFFFF" opacity="0.09" />
+            )}
+
+            {/* Curved Silver Door Handle */}
+            <rect
+              x="179"
+              y="28"
+              width="9"
+              height="107"
+              rx="4"
+              fill={`url(#mwSilverFrame-${uid})`}
+              stroke="#475569"
+              strokeWidth="1"
+            />
+
+            {/* Right Digital Touch Control Panel */}
+            <rect x="200" y="20" width="51" height="123" rx="4" fill="#0F172A" />
+
+            {/* LED Digital Timer */}
+            <rect x="207" y="28" width="37" height="15" rx="2.5" fill="#022C22" stroke="#1E293B" />
+            <text x="225.5" y="38.5" textAnchor="middle" fill="#4ADE80" fontSize="9.5" fontWeight="700" fontFamily="monospace">
+              {glowing ? "01:45" : "12:30"}
+            </text>
+
+            {/* Touch Keypad Matrix */}
+            {[0, 1, 2, 3].map((row) =>
+              [0, 1, 2].map((col) => (
+                <rect
+                  key={`${row}-${col}`}
+                  x={208 + col * 12.5}
+                  y={52 + row * 12}
+                  width="9.5"
+                  height="7.5"
+                  rx="1.5"
+                  fill="#334155"
+                />
+              ))
+            )}
+
+            <rect x="208" y="106" width="17" height="9" rx="2" fill="#EA580C" />
+            <rect x="228" y="106" width="17" height="9" rx="2" fill="#475569" />
+            <rect x="207" y="123" width="37" height="13" rx="2.5" fill="#334155" stroke="#64748B" strokeWidth="0.8" />
+          </svg>
+        </div>
+      );
+    }
+
+    /* 4. Friendly Smiling "Priyanshu Home Service" Technician Portrait */
+    function TechnicianPortrait({ className = "" }) {
+      const uid = useId().replace(/:/g, '');
+      return (
+        <div className={`relative select-none ${className}`}>
+          <svg viewBox="36 14 288 408" className="w-full h-auto drop-shadow-[0_18px_28px_rgba(11,37,69,0.22)]" fill="none">
+            <defs>
+              <linearGradient id={`skinFace-${uid}`} x1="0.2" y1="0" x2="0.8" y2="1">
+                <stop offset="0%" stopColor="#F6C8A6" />
+                <stop offset="52%" stopColor="#E6AA82" />
+                <stop offset="100%" stopColor="#CB885E" />
+              </linearGradient>
+              <linearGradient id={`skinArmTop-${uid}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#F2C4A2" />
+                <stop offset="58%" stopColor="#E1A278" />
+                <stop offset="100%" stopColor="#C17F55" />
+              </linearGradient>
+              <linearGradient id={`skinArmUnder-${uid}`} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#E3A57C" />
+                <stop offset="100%" stopColor="#B8744B" />
+              </linearGradient>
+              <linearGradient id={`navyUniform-${uid}`} x1="0.2" y1="0" x2="0.8" y2="1">
+                <stop offset="0%" stopColor="#1A3C6B" />
+                <stop offset="55%" stopColor="#0F274B" />
+                <stop offset="100%" stopColor="#081830" />
+              </linearGradient>
+              <linearGradient id={`navyCap-${uid}`} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#1D4275" />
+                <stop offset="100%" stopColor="#0B2140" />
+              </linearGradient>
+            </defs>
+
+            {/* Ears */}
+            <ellipse cx="131" cy="108" rx="8.5" ry="14.5" fill="#DA9970" />
+            <ellipse cx="227" cy="108" rx="8.5" ry="14.5" fill="#DA9970" />
+
+            {/* Neck & Studio Shadow */}
+            <path d="M153 148 L149 188 L209 188 L205 148 Z" fill="#CD8B62" />
+            <path d="M153 152 Q179 172 205 152 L206 168 Q179 180 152 168 Z" fill="#A66540" opacity="0.48" />
+
+            {/* Branded Navy Polo Shirt Torso & Sleeves */}
+            <path
+              d="M70 226 C76 194 106 179 145 173 L213 173 C252 179 282 194 288 226 L304 294 L258 308 L254 392 L104 392 L100 308 L54 294 Z"
+              fill={`url(#navyUniform-${uid})`}
+            />
+
+            {/* Realistic Polo Fabric Creases */}
+            <path d="M118 214 Q148 248 136 290" stroke="#264E86" strokeWidth="3" strokeLinecap="round" opacity="0.5" />
+            <path d="M240 212 Q212 246 222 288" stroke="#264E86" strokeWidth="3" strokeLinecap="round" opacity="0.5" />
+
+            {/* Orange Sleeve Cuff Trim */}
+            <path d="M56 286 L99 300" stroke="#F36B08" strokeWidth="4.8" strokeLinecap="round" />
+            <path d="M302 286 L259 300" stroke="#F36B08" strokeWidth="4.8" strokeLinecap="round" />
+
+            {/* Collared Placket with Crisp Orange Piping */}
+            <path d="M145 172 L179 207 L164 218 L131 184 Z" fill="#13315C" stroke="#F36B08" strokeWidth="2.2" />
+            <path d="M213 172 L179 207 L194 218 L227 184 Z" fill="#13315C" stroke="#F36B08" strokeWidth="2.2" />
+            <rect x="174" y="206" width="10" height="44" rx="3" fill="#091B36" />
+            <circle cx="179" cy="219" r="2" fill="#CBD5E1" />
+            <circle cx="179" cy="234" r="2" fill="#CBD5E1" />
+
+            {/* Priyanshu Home Service Chest Logo */}
+            <g transform="translate(205, 222)">
+              <path d="M12 10 L21 2 L30 10" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M15 8.5 V16 H27 V8.5" stroke="#FFFFFF" strokeWidth="1.8" />
+              <path d="M17 16 L24 9" stroke="#F36B08" strokeWidth="2.6" strokeLinecap="round" />
+              <text x="21" y="24.5" textAnchor="middle" fill="#FFFFFF" fontSize="8.4" fontWeight="800" fontFamily="Poppins, sans-serif">
+                Priyanshu
+              </text>
+              <text x="21" y="32" textAnchor="middle" fill="#F36B08" fontSize="6.4" fontWeight="700" fontFamily="Poppins, sans-serif">
+                Home Service
+              </text>
+            </g>
+
+            {/* Sideburns & Hair Under Cap */}
+            <path d="M133 80 C130 96 133 113 138 118 L142 84 Z" fill="#1B1817" />
+            <path d="M225 80 C228 96 225 113 220 118 L216 84 Z" fill="#1B1817" />
+
+            {/* Sculpted Face */}
+            <path
+              d="M136 74 C136 52 222 52 222 74 L220 116 C219 144 199 164 179 164 C159 164 139 144 138 116 Z"
+              fill={`url(#skinFace-${uid})`}
+            />
+
+            {/* Cheekbones Warm Highlight */}
+            <ellipse cx="152" cy="112" rx="10" ry="6" fill="#FBE0C9" opacity="0.32" />
+            <ellipse cx="206" cy="112" rx="10" ry="6" fill="#FBE0C9" opacity="0.32" />
+
+            {/* Neat Groomed Beard & Mustache */}
+            <path
+              d="M138 111 C140 131 150 143 162 146 C168 148 174 149 179 149 C184 149 190 148 196 146 C208 143 218 131 220 111 C220 139 203 163 179 163 C155 163 138 139 138 111 Z"
+              fill="#221E1F"
+              opacity="0.9"
+            />
+            <path
+              d="M155 126 Q168 118.5 179 123 Q190 118.5 203 126 Q196 131 179 128 Q162 131 155 126 Z"
+              fill="#1B1817"
+            />
+
+            {/* Confident Welcoming Smile */}
+            <path d="M159 128 Q179 145 199 128 Q194 142 179 142 Q164 142 159 128 Z" fill="#881337" />
+            <path d="M161 128.8 Q179 136 197 128.8 Q194 137.2 179 137.2 Q164 137.2 161 128.8 Z" fill="#FFFFFF" />
+            <path d="M174 145 Q179 152 184 145 Z" fill="#1B1817" />
+
+            {/* Expressive Eyebrows & Eyes */}
+            <path d="M147 89 Q159 83.5 169 88" stroke="#1B1817" strokeWidth="3.6" strokeLinecap="round" />
+            <path d="M189 88 Q199 83.5 211 89" stroke="#1B1817" strokeWidth="3.6" strokeLinecap="round" />
+
+            <ellipse cx="159" cy="98" rx="7.5" ry="4.6" fill="#FFFFFF" />
+            <circle cx="159" cy="98" r="3.7" fill="#261A13" />
+            <circle cx="160.5" cy="96.7" r="1.2" fill="#FFFFFF" />
+
+            <ellipse cx="199" cy="98" rx="7.5" ry="4.6" fill="#FFFFFF" />
+            <circle cx="199" cy="98" r="3.7" fill="#261A13" />
+            <circle cx="200.5" cy="96.7" r="1.2" fill="#FFFFFF" />
+
+            {/* Nose Bridge & Tip */}
+            <path d="M179 96 L176 113.5 Q179 117.5 184 113.5" stroke="#BA7850" strokeWidth="2.3" strokeLinecap="round" fill="none" />
+
+            {/* Branded Navy Baseball Cap */}
+            <path d="M133 74 C133 37 153 19 179 19 C205 19 225 37 225 74 Z" fill={`url(#navyCap-${uid})`} />
+            <g transform="translate(163, 29)">
+              <path d="M7 9 L16 2 L25 9" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+              <path d="M13 11 L19 6" stroke="#F36B08" strokeWidth="2.2" strokeLinecap="round" />
+              <text x="16" y="18" textAnchor="middle" fill="#FFFFFF" fontSize="6.6" fontWeight="800" fontFamily="Poppins, sans-serif">
+                Priyanshu
+              </text>
+              <text x="16" y="23.5" textAnchor="middle" fill="#F36B08" fontSize="4.8" fontWeight="700" fontFamily="Poppins, sans-serif">
+                Home Service
+              </text>
+            </g>
+            <path
+              d="M130 73 Q179 52 228 73 Q222 83 214 81 Q179 65 144 81 Q136 83 130 73 Z"
+              fill="#091A34"
+              stroke="#29528A"
+              strokeWidth="1.2"
+            />
+
+            {/* Anatomically Sculpted Crossed Arms */}
+            {/* Left Bicep & Lower Tucked Forearm */}
+            <path
+              d="M58 294 C54 330 80 356 126 356 L242 342 C272 337 294 322 300 294 L262 284 C248 304 224 310 192 310 L98 302 Z"
+              fill={`url(#skinArmUnder-${uid})`}
+            />
+            {/* Right Hand Fingers Resting on Left Bicep */}
+            <g fill="#E5A67E" stroke="#BC7A52" strokeWidth="0.9">
+              <rect x="86" y="284" width="22" height="7.5" rx="3.7" transform="rotate(-12 86 284)" />
+              <rect x="84" y="292" width="24" height="7.5" rx="3.7" transform="rotate(-8 84 292)" />
+              <rect x="86" y="300" width="22" height="7.5" rx="3.7" transform="rotate(-5 86 300)" />
+            </g>
+            {/* Cast Shadow Beneath Top Forearm */}
+            <path d="M94 322 Q182 346 268 318" stroke="#8C4F2B" strokeWidth="6" opacity="0.36" strokeLinecap="round" />
+            {/* Dominant Right Forearm Crossing Front */}
+            <path
+              d="M300 294 C302 330 274 358 224 358 L116 346 C90 342 76 325 80 306 C83 292 102 289 128 293 L256 296 Z"
+              fill={`url(#skinArmTop-${uid})`}
+            />
+
+            {/* Heavy-Duty Technician Tool Belt with Insulated Screwdrivers & Pliers */}
+            <g transform="translate(88, 376)">
+              <rect x="12" y="14" width="162" height="32" rx="6" fill="#111827" />
+              <rect x="66" y="16" width="38" height="26" rx="4" fill="#1F2937" stroke="#4B5563" strokeWidth="1.5" />
+              <rect x="114" y="8" width="64" height="44" rx="8" fill="#1E293B" stroke="#334155" strokeWidth="1.5" />
+              {/* Yellow Screwdriver */}
+              <rect x="126" y="-15" width="12" height="27" rx="4" fill="#FACC15" stroke="#CA8A04" strokeWidth="1" />
+              <rect x="129" y="-5" width="6" height="12" rx="1" fill="#1E293B" />
+              {/* Orange Screwdriver */}
+              <rect x="144" y="-19" width="13" height="31" rx="4.5" fill="#F97316" stroke="#C2410C" strokeWidth="1" />
+              <rect x="147.5" y="-7" width="6" height="14" rx="1" fill="#1E293B" />
+              {/* Steel Pliers */}
+              <path d="M163 8 L167 -7 L173 8 Z" fill="#CBD5E1" stroke="#64748B" strokeWidth="0.8" />
+            </g>
+          </svg>
+        </div>
+      );
+    }
+
+    /* Decorative Indoor Green Plant SVG */
+    function PottedPlant({ className = "" }) {
+      return (
+        <svg viewBox="0 0 80 80" className={className} fill="none">
+          <path d="M40 58 C26 44 16 36 18 22 C30 24 38 36 40 54 Z" fill="#2E7D32" />
+          <path d="M40 56 C40 36 34 20 42 10 C50 22 48 38 40 56 Z" fill="#388E3C" />
+          <path d="M41 58 C52 44 64 36 62 22 C50 24 44 38 41 58 Z" fill="#43A047" />
+          <path d="M36 58 C22 52 12 48 10 38 C22 38 30 46 36 58 Z" fill="#1B5E20" />
+          <path d="M44 58 C56 52 68 48 70 38 C58 38 50 46 44 58 Z" fill="#2E7D32" />
+          <polygon points="27,56 53,56 49,76 31,76" fill="#E2E8F0" />
+        </svg>
+      );
+    }
+
+    /* ==========================================
+       TAPERED ORGANIC ORANGE BRUSH SWOOSH
+    ========================================== */
+    function OrangeSwoosh({ className = "w-44" }) {
+      return (
+        <svg viewBox="0 0 220 14" fill="none" className={className}>
+          <path
+            d="M2 10.8C54 2.4 146 1.5 218 7.4C146 5.6 58 6.8 2 10.8Z"
+            fill="#F36B08"
+          />
+          <path
+            d="M4 9.8C60 3.2 144 2.6 216 7.4"
+            stroke="#F36B08"
+            strokeWidth="3.4"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    }
+
+    /* ==========================================
+       HEADER / NAVBAR COMPONENT
+    ========================================== */
+    function Navbar({ activeSection, onOpenBooking }) {
+      const [scrolled, setScrolled] = useState(false);
+      const [mobileOpen, setMobileOpen] = useState(false);
+      const [scrollProgress, setScrollProgress] = useState(0);
+
+      useEffect(() => {
+        const onScroll = () => {
+          const y = window.scrollY;
+          setScrolled(y > 14);
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          setScrollProgress(docHeight > 0 ? Math.min(100, (y / docHeight) * 100) : 0);
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+      }, []);
+
+      const navItems = [
+        { id: 'home', label: 'Home' },
+        { id: 'services', label: 'Services' },
+        { id: 'about', label: 'About Us' },
+        { id: 'why-choose-us', label: 'Why Choose Us' },
+        { id: 'gallery', label: 'Gallery' },
+        { id: 'contact', label: 'Contact' },
+      ];
+
+      const handleNavClick = (e, id) => {
+        e.preventDefault();
+        setMobileOpen(false);
+        smoothScrollTo(id);
+      };
+
+      return (
+        <header
+          className={`sticky top-0 z-50 transition-all duration-300 ${
+            scrolled
+              ? 'bg-white/95 backdrop-blur-md shadow-[0_6px_24px_rgba(11,37,69,0.08)]'
+              : 'bg-white border-b border-slate-100'
+          }`}
+        >
+          {/* Smooth Orange Scroll Progress Line */}
+          <div
+            className="h-[2.5px] bg-gradient-to-r from-[#F36B08] via-amber-400 to-[#18A947] transition-all duration-150"
+            style={{ width: `${scrollProgress}%` }}
+          />
+
+          <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 h-[74px] flex items-center justify-between gap-4">
+            {/* Left: Brand Logo + Subtle Divider */}
+            <div className="flex items-center gap-5">
+              <a
+                href="#home"
+                onClick={(e) => handleNavClick(e, 'home')}
+                className="focus:outline-none group transition-transform duration-200 hover:scale-[1.02]"
+              >
+                <BrandLogo />
+              </a>
+              <span className="hidden lg:block h-7 w-[1px] bg-slate-200" />
+            </div>
+
+            {/* Center: Navigation Links */}
+            <nav className="hidden lg:flex items-center gap-5 xl:gap-7">
+              {navItems.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    onClick={(e) => handleNavClick(e, item.id)}
+                    className={`relative py-2 text-[15px] font-semibold transition-colors duration-200 ${
+                      isActive ? 'text-[#0B2545]' : 'text-slate-700 hover:text-[#F36B08]'
+                    }`}
+                  >
+                    {item.label}
+                    <span
+                      className={`absolute left-0 right-0 -bottom-0.5 h-[3px] rounded-full bg-[#F36B08] transition-all duration-300 origin-left ${
+                        isActive ? 'scale-x-100 opacity-100' : 'scale-x-0 opacity-0'
+                      }`}
+                    />
+                  </a>
+                );
+              })}
+            </nav>
+
+            {/* Right: Call Now & WhatsApp Action Pills */}
+            <div className="hidden sm:flex items-center gap-3">
+              <a
+                href="tel:+917417423626"
+                title="Call +91 7417 423 626"
+                className="btn-shine inline-flex items-center gap-2 px-4.5 py-2.5 rounded-[10px] bg-[#F36B08] hover:bg-[#DD5D00] text-white font-semibold text-[14.5px] shadow-[0_6px_16px_rgba(243,107,8,0.28)] hover:shadow-[0_8px_20px_rgba(243,107,8,0.4)] transition-all duration-200 active:scale-95"
+              >
+                <PhoneIcon className="w-4 h-4" />
+                <span>Call Now</span>
+              </a>
+
+              <a
+                href="https://wa.me/917417423626?text=Hello%20Priyanshu%20Home%20Service!%20I%20would%20like%20to%20book%20an%20appliance%20repair%20visit."
+                target="_blank"
+                rel="noopener noreferrer"
+                title="WhatsApp +91 7417 423 626"
+                className="btn-shine inline-flex items-center gap-2 px-4.5 py-2.5 rounded-[10px] bg-[#18A947] hover:bg-[#138F3B] text-white font-semibold text-[14.5px] shadow-[0_6px_16px_rgba(24,169,71,0.26)] hover:shadow-[0_8px_20px_rgba(24,169,71,0.38)] transition-all duration-200 active:scale-95"
+              >
+                <WhatsAppIcon className="w-4.5 h-4.5" />
+                <span>WhatsApp</span>
+              </a>
+            </div>
+
+            {/* Mobile Hamburger Button */}
+            <button
+              type="button"
+              onClick={() => setMobileOpen(!mobileOpen)}
+              aria-label="Toggle Menu"
+              className="lg:hidden p-2 rounded-lg text-[#0B2545] hover:bg-slate-100 transition-colors"
+            >
+              {mobileOpen ? (
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              ) : (
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              )}
+            </button>
+          </div>
+
+          {/* Mobile Smooth Drawer */}
+          <div
+            className={`lg:hidden overflow-hidden transition-all duration-300 ease-in-out bg-white border-t border-slate-100 ${
+              mobileOpen ? 'max-h-96 opacity-100 shadow-xl' : 'max-h-0 opacity-0'
+            }`}
+          >
+            <div className="px-5 py-4 space-y-2">
+              {navItems.map((item) => (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={(e) => handleNavClick(e, item.id)}
+                  className={`block px-3 py-2.5 rounded-lg font-semibold text-[15px] transition-colors ${
+                    activeSection === item.id
+                      ? 'bg-orange-50 text-[#F36B08]'
+                      : 'text-[#0B2545] hover:bg-slate-50'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              ))}
+              <div className="pt-2 grid grid-cols-2 gap-2.5">
+                <a
+                  href="tel:+917417423626"
+                  className="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#F36B08] text-white font-semibold text-sm"
+                >
+                  <PhoneIcon className="w-4 h-4" />
+                  Call Now
+                </a>
+                <a
+                  href="https://wa.me/917417423626?text=Hello%20Priyanshu%20Home%20Service!%20I%20need%20appliance%20repair."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#18A947] text-white font-semibold text-sm"
+                >
+                  <WhatsAppIcon className="w-4 h-4" />
+                  WhatsApp
+                </a>
+              </div>
+            </div>
+          </div>
+        </header>
+      );
+    }
+
+    /* ==========================================
+       HERO SECTION (#home)
+    ========================================== */
+    function HeroSection({ onOpenBooking }) {
+      const [heroLoaded, setHeroLoaded] = useState(false);
+
+      useEffect(() => {
+        const t = setTimeout(() => setHeroLoaded(true), 60);
+        return () => clearTimeout(t);
+      }, []);
+
+      const miniHighlights = [
+        {
+          titleTop: 'Home Visit',
+          titleBottom: 'Service',
+          icon: (
+            <svg viewBox="0 0 28 24" fill="none" stroke="#0B2545" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-7 h-6">
+              <path d="M2 6h14v11H2z" />
+              <path d="M16 10h4.5L24 13.5V17h-8V10z" />
+              <circle cx="7" cy="18.5" r="2.2" />
+              <circle cx="20" cy="18.5" r="2.2" />
+              <path d="M5 10h6M5 13h4" />
+            </svg>
+          ),
+        },
+        {
+          titleTop: 'Trusted',
+          titleBottom: '& Reliable',
+          icon: (
+            <svg viewBox="0 0 24 24" fill="none" stroke="#0B2545" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+          ),
+        },
+        {
+          titleTop: 'Affordable',
+          titleBottom: 'Charges',
+          icon: (
+            <div className="w-6 h-6 flex items-center justify-center text-[#0B2545] font-heading font-bold text-[22px] leading-none">
+              ₹
+            </div>
+          ),
+        },
+        {
+          titleTop: 'Expert',
+          titleBottom: 'Technicians',
+          icon: (
+            <svg viewBox="0 0 24 24" fill="none" stroke="#0B2545" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6">
+              <path d="M12 2l2.4 1.8 3-.3.9 2.9 2.6 1.5-.9 2.9 1.3 2.7-2.2 2.1-.2 3-3 .4-1.9 2.3-2.8-1.2-2.8 1.2-1.9-2.3-3-.4-.2-3-2.2-2.1 1.3-2.7-.9-2.9 2.6-1.5.9-2.9 3 .3L12 2z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+          ),
+        },
+      ];
+
+      return (
+        <section
+          id="home"
+          className="relative overflow-hidden bg-gradient-to-br from-[#E9EFF7] via-[#F4F7FB] to-[#DCE6F2] border-b border-slate-200/70"
+        >
+          {/* Subtle Studio Ambient Light */}
+          <div className="pointer-events-none absolute -top-24 left-1/3 w-[520px] h-[520px] rounded-full bg-sky-200/30 blur-3xl" />
+          <div className="pointer-events-none absolute bottom-0 right-0 w-[420px] h-[300px] rounded-full bg-slate-300/35 blur-3xl" />
+
+          <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-0 lg:pt-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-4 items-center">
+              {/* LEFT CONTENT COLUMN */}
+              <div
+                className={`lg:col-span-6 pb-8 lg:pb-11 transition-all duration-700 ease-out ${
+                  heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+                }`}
+              >
+                {/* Top Soft Blue Pill */}
+                <div className="inline-flex items-center px-4 py-1.5 rounded-full bg-[#DCE9F8] border border-[#C6DCF4] text-[#0B2545] text-[13.5px] font-semibold tracking-tight mb-4 shadow-xs">
+                  Home Appliance Repair Service
+                </div>
+
+                {/* Main Hero Headline */}
+                <h1 className="font-heading font-extrabold text-[#0B2545] text-[34px] sm:text-[44px] xl:text-[48px] leading-[1.14] tracking-[-0.02em]">
+                  AC, Refrigerator &amp;
+                  <br />
+                  Microwave Repairing
+                  <br />
+                  <span className="text-[#F36B08] relative inline-block mt-0.5">
+                    at Your Doorstep
+                    <span className="block -mt-1.5 ml-auto w-[62%]">
+                      <OrangeSwoosh className="w-full" />
+                    </span>
+                  </span>
+                </h1>
+
+                {/* 4 Trust Feature Icons Row */}
+                <div className="mt-6 mb-7 grid grid-cols-4 max-w-[490px] bg-white/45 sm:bg-transparent rounded-xl p-2.5 sm:p-0 backdrop-blur-xs sm:backdrop-blur-none">
+                  {miniHighlights.map((item, index) => (
+                    <div
+                      key={item.titleTop}
+                      className={`flex flex-col items-center text-center px-2 ${
+                        index < miniHighlights.length - 1 ? 'border-r border-slate-300/90' : ''
+                      }`}
+                    >
+                      <div className="mb-1.5 transition-transform duration-300 hover:scale-110">
+                        {item.icon}
+                      </div>
+                      <span className="text-[12px] sm:text-[13px] font-semibold text-[#0B2545] leading-[1.28]">
+                        {item.titleTop}
+                        <br />
+                        {item.titleBottom}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Primary & Secondary Hero Buttons */}
+                <div className="flex flex-wrap items-center gap-3.5">
+                  <button
+                    type="button"
+                    onClick={() => onOpenBooking('AC Repairing & Service')}
+                    className="btn-shine group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-[11px] bg-[#F36B08] hover:bg-[#DD5D00] text-white font-heading font-semibold text-[15.5px] shadow-[0_10px_24px_rgba(243,107,8,0.34)] hover:shadow-[0_14px_28px_rgba(243,107,8,0.44)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer active:scale-95"
+                  >
+                    <span>Book a Service Now</span>
+                    <span className="inline-block transition-transform duration-200 group-hover:translate-x-1 text-lg leading-none">
+                      →
+                    </span>
+                  </button>
+
+                  <a
+                    href="tel:+917417423626"
+                    className="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-[11px] bg-white/85 hover:bg-white border-[1.7px] border-[#0B2545] text-[#0B2545] font-heading font-bold text-[15.5px] shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 active:scale-95"
+                  >
+                    <PhoneIcon className="w-4.5 h-4.5 text-[#0B2545]" />
+                    <span>Call: +91 7417 423 626</span>
+                  </a>
+                </div>
+              </div>
+
+              {/* RIGHT COMPOSITE SCENE: Split AC + Fridge + Counter Microwave + Smiling Technician */}
+              <div
+                className={`lg:col-span-6 relative h-[390px] sm:h-[445px] lg:h-[455px] flex items-end justify-end transition-all duration-1000 delay-150 ease-out ${
+                  heroLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+                }`}
+              >
+                {/* 1. Mounted Split AC on Upper Left-Center Wall */}
+                <div className="absolute top-0 left-[2%] sm:left-[6%] w-[225px] sm:w-[270px] z-10">
+                  <SplitACGraphic showAirflow={true} />
+                </div>
+
+                {/* 2. Brushed Steel Double-Door Refrigerator Center-Right */}
+                <div className="absolute bottom-0 left-[27%] sm:left-[30%] w-[185px] sm:w-[225px] z-10">
+                  <RefrigeratorGraphic />
+                </div>
+
+                {/* 3. White Kitchen Countertop + Potted Plant + Digital Microwave on Bottom-Left */}
+                <div className="absolute bottom-0 left-0 sm:left-[1%] w-[185px] sm:w-[220px] z-20">
+                  {/* Small Green Plant Behind Microwave */}
+                  <div className="absolute -top-9 right-2 w-14 h-14 -z-10">
+                    <PottedPlant className="w-full h-full" />
+                  </div>
+                  <MicrowaveGraphic glowing={false} />
+                  {/* Crisp White Counter Slab */}
+                  <div className="h-7 w-[96%] mx-auto bg-gradient-to-b from-white to-slate-200 border-t border-slate-300 rounded-t-xs shadow-inner -mt-1.5" />
+                </div>
+
+                {/* Decorative Leaf Accent Bottom-Right */}
+                <div className="hidden sm:block absolute bottom-0 -right-4 w-20 h-20 z-10 opacity-90">
+                  <PottedPlant className="w-full h-full" />
+                </div>
+
+                {/* 4. Smiling Priyanshu Home Service Technician Standing Proudly on Right */}
+                <div className="relative z-30 w-[245px] sm:w-[295px] lg:w-[312px] -mr-2 sm:-mr-3 translate-y-1">
+                  <TechnicianPortrait />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ==========================================
+       OUR REPAIR SERVICES SECTION (#services)
+    ========================================== */
+    function ServicesSection({ onOpenBooking }) {
+      const [headerRef, headerVisible] = useScrollReveal(0);
+      const [cardsRef, cardsVisible] = useScrollReveal(120);
+
+      const services = [
+        {
+          id: 'ac',
+          title: 'AC Repairing & Service',
+          desc: 'AC Installation, Repair, Gas Filling, Cleaning & AMC Service',
+          badgeBg: 'bg-[#1D88E5]',
+          bannerBg: 'bg-gradient-to-b from-[#AFCBE8] via-[#C9DFF4] to-[#E3EFFB]',
+          badgeIcon: <SnowflakeIcon className="w-6 h-6 text-white" />,
+          renderArt: () => (
+            <div className="w-[78%] mx-auto pt-3 transition-transform duration-500 group-hover:scale-105">
+              <SplitACGraphic showAirflow={false} />
+            </div>
+          ),
+        },
+        {
+          id: 'fridge',
+          title: 'Refrigerator Repairing',
+          desc: 'Fridge Not Cooling, Gas Leak, Compressor & More',
+          badgeBg: 'bg-[#1D88E5]',
+          bannerBg: 'bg-gradient-to-b from-[#A5CEF2] via-[#C3E0FA] to-[#E1F1FE]',
+          badgeIcon: <SnowflakeIcon className="w-6 h-6 text-white" />,
+          renderArt: () => (
+            <div className="w-[74%] mx-auto pt-1 transition-transform duration-500 group-hover:scale-105">
+              <RefrigeratorGraphic cropped={true} />
+            </div>
+          ),
+        },
+        {
+          id: 'microwave',
+          title: 'Microwave Repairing',
+          desc: 'Heating Issue, Turntable, PCB & All Common Problems',
+          badgeBg: 'bg-[#F57C00]',
+          bannerBg: 'bg-gradient-to-b from-[#BCC4CE] via-[#D5DCE4] to-[#EDF1F5]',
+          badgeIcon: <MicrowaveBadgeIcon className="w-6 h-6 text-white" />,
+          renderArt: () => (
+            <div className="relative w-[78%] mx-auto pt-3 transition-transform duration-500 group-hover:scale-105">
+              <div className="absolute top-6 -left-7 w-14 h-14">
+                <PottedPlant className="w-full h-full" />
+              </div>
+              <MicrowaveGraphic glowing={true} />
+            </div>
+          ),
+        },
+      ];
+
+      return (
+        <section id="services" className="pt-11 pb-8 px-4 sm:px-6 lg:px-8 max-w-[1220px] mx-auto">
+          {/* Section Title */}
+          <div
+            ref={headerRef}
+            className={`text-center max-w-2xl mx-auto mb-8 reveal-item ${
+              headerVisible ? 'is-visible' : ''
+            }`}
+          >
+            <h2 className="font-heading font-extrabold text-[28px] sm:text-[35px] text-[#0B2545] tracking-tight inline-block relative">
+              Our Repair <span className="text-[#F36B08]">Services</span>
+              <span className="block w-28 mx-auto -mt-1">
+                <OrangeSwoosh className="w-full" />
+              </span>
+            </h2>
+            <p className="mt-2 text-slate-600 text-[14.5px] sm:text-[15.5px] font-medium">
+              Expert repair and maintenance for all major home appliances at your home.
+            </p>
+          </div>
+
+          {/* 3 Service Cards Grid */}
+          <div
+            ref={cardsRef}
+            className={`grid grid-cols-1 md:grid-cols-3 gap-6 reveal-item ${
+              cardsVisible ? 'is-visible' : ''
+            }`}
+          >
+            {services.map((service) => (
+              <div
+                key={service.id}
+                onClick={() => onOpenBooking(service.title)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => e.key === 'Enter' && onOpenBooking(service.title)}
+                className="group bg-white rounded-[18px] border border-slate-200/85 shadow-[0_8px_28px_rgba(11,37,69,0.06)] hover:shadow-[0_18px_38px_rgba(11,37,69,0.13)] hover:-translate-y-1.5 transition-all duration-300 overflow-hidden cursor-pointer flex flex-col"
+              >
+                {/* Top Studio Banner */}
+                <div className="relative p-2.5 pb-0">
+                  <div
+                    className={`relative h-[168px] rounded-[13px] overflow-hidden ${service.bannerBg} flex items-end justify-center`}
+                  >
+                    {service.renderArt()}
+                  </div>
+
+                  {/* Overlapping Rounded Square Badge (Bottom-Left) */}
+                  <div
+                    className={`absolute -bottom-4 left-6 w-12 h-12 rounded-[12px] ${service.badgeBg} border-[2.5px] border-white shadow-md flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3`}
+                  >
+                    {service.badgeIcon}
+                  </div>
+                </div>
+
+                {/* Card Text & Peach Arrow Circle */}
+                <div className="pt-7 pb-5 px-6 flex items-end justify-between gap-3 flex-1">
+                  <div>
+                    <h3 className="font-heading font-bold text-[19.5px] text-[#0B2545] group-hover:text-[#F36B08] transition-colors">
+                      {service.title}
+                    </h3>
+                    <p className="mt-1.5 text-[13.5px] text-slate-600 leading-[1.48] font-medium">
+                      {service.desc}
+                    </p>
+                  </div>
+
+                  <span
+                    aria-hidden="true"
+                    className="shrink-0 w-10 h-10 rounded-full bg-[#FFF0E3] group-hover:bg-[#F36B08] text-[#F36B08] group-hover:text-white flex items-center justify-center transition-all duration-300 group-hover:translate-x-0.5 shadow-2xs"
+                  >
+                    <svg className="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.4">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      );
+    }
+
+    /* ==========================================
+       DARK NAVY 4-FEATURE BAR (#about / #why-choose-us)
+    ========================================== */
+    function WhyChooseUsStrip() {
+      const [barRef, barVisible] = useScrollReveal(80);
+
+      const features = [
+        {
+          title: 'Quick Support',
+          subtitle: 'Fast response & booking',
+          icon: (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8">
+              <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+              <path d="M19 19v1a3 3 0 0 1-3 3h-3" />
+            </svg>
+          ),
+        },
+        {
+          title: 'Experienced Team',
+          subtitle: 'Skilled & verified technicians',
+          icon: (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+          ),
+        },
+        {
+          title: 'Home Service',
+          subtitle: 'Repair at your doorstep',
+          icon: (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+          ),
+        },
+        {
+          title: 'Transparent Pricing',
+          subtitle: 'No hidden charges',
+          icon: (
+            <div className="w-8 h-8 flex items-center justify-center font-heading font-bold text-[28px] leading-none">
+              ₹
+            </div>
+          ),
+        },
+      ];
+
+      return (
+        <section id="about" className="px-4 sm:px-6 lg:px-8 max-w-[1220px] mx-auto py-3">
+          <div
+            ref={barRef}
+            className={`rounded-[16px] bg-gradient-to-r from-[#062951] via-[#0B3768] to-[#062951] text-white shadow-[0_12px_30px_rgba(7,41,81,0.22)] py-5 px-4 sm:px-6 reveal-item ${
+              barVisible ? 'is-visible' : ''
+            }`}
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-0">
+              {features.map((feat, idx) => (
+                <div
+                  key={feat.title}
+                  className={`flex items-center gap-3.5 px-3 lg:px-5 ${
+                    idx < features.length - 1 ? 'lg:border-r lg:border-white/15' : ''
+                  } group`}
+                >
+                  <div className="text-white shrink-0 transition-transform duration-300 group-hover:scale-110">
+                    {feat.icon}
+                  </div>
+                  <div>
+                    <h3 className="font-heading font-bold text-[16px] text-white leading-snug">
+                      {feat.title}
+                    </h3>
+                    <p className="text-[12.5px] text-slate-200/90 font-medium mt-0.5">
+                      {feat.subtitle}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ==========================================
+       HOW IT WORKS? SECTION (#how-it-works)
+    ========================================== */
+    function HowItWorksSection({ onOpenBooking }) {
+      const [secRef, secVisible] = useScrollReveal(80);
+      const [activeStep, setActiveStep] = useState(0);
+
+      useEffect(() => {
+        const interval = setInterval(() => {
+          setActiveStep((prev) => (prev + 1) % 4);
+        }, 2800);
+        return () => clearInterval(interval);
+      }, []);
+
+      const steps = [
+        {
+          num: '1',
+          title: 'Book a Service',
+          desc: 'Call or WhatsApp to schedule a visit',
+          icon: (
+            <svg viewBox="0 0 24 24" fill="none" stroke="#F36B08" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-7 h-7">
+              <rect x="3" y="4" width="18" height="18" rx="2.5" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+              <circle cx="8.5" cy="14.5" r="1" fill="#F36B08" />
+              <circle cx="12" cy="14.5" r="1" fill="#F36B08" />
+              <circle cx="15.5" cy="14.5" r="1" fill="#F36B08" />
+              <circle cx="8.5" cy="18" r="1" fill="#F36B08" />
+              <circle cx="12" cy="18" r="1" fill="#F36B08" />
+            </svg>
+          ),
+        },
+        {
+          num: '2',
+          title: 'Technician Visit',
+          desc: 'Our expert reaches your location',
+          icon: (
+            <svg viewBox="0 0 24 24" fill="none" className="w-7 h-7">
+              <circle cx="12" cy="8" r="4.2" fill="#F36B08" />
+              <path d="M5 20.5c0-3.6 3.1-6.2 7-6.2s7 2.6 7 6.2" fill="#F36B08" />
+            </svg>
+          ),
+        },
+        {
+          num: '3',
+          title: 'Repair & Service',
+          desc: 'Quick and reliable repair at home',
+          icon: (
+            <svg viewBox="0 0 24 24" fill="none" stroke="#F36B08" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" className="w-7 h-7">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+              <path d="M4 4l6.5 6.5" />
+              <path d="M17.5 17.5L20 20" />
+            </svg>
+          ),
+        },
+        {
+          num: '4',
+          title: 'Get It Fixed',
+          desc: 'Your appliance works like new!',
+          icon: (
+            <svg viewBox="0 0 24 24" fill="none" stroke="#F36B08" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-7 h-7">
+              <circle cx="12" cy="12" r="9.5" />
+              <path d="M8.5 12.2l2.4 2.4 4.8-4.8" />
+            </svg>
+          ),
+        },
+      ];
+
+      return (
+        <section
+          id="why-choose-us"
+          ref={secRef}
+          className={`pt-9 pb-10 px-4 sm:px-6 lg:px-8 max-w-[1220px] mx-auto reveal-item ${
+            secVisible ? 'is-visible' : ''
+          }`}
+        >
+          {/* Heading */}
+          <div className="text-center mb-10">
+            <h2 className="font-heading font-extrabold text-[28px] sm:text-[35px] text-[#0B2545] tracking-tight inline-block">
+              How It <span className="text-[#F36B08]">Works?</span>
+              <span className="block w-28 mx-auto -mt-1">
+                <OrangeSwoosh className="w-full" />
+              </span>
+            </h2>
+          </div>
+
+          {/* 4 Connected Step Pill Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7 lg:gap-8 items-stretch pt-2">
+            {steps.map((step, index) => {
+              const isHighlighted = activeStep === index;
+              return (
+                <div key={step.num} className="relative flex items-center">
+                  <div
+                    onClick={() => index === 0 && onOpenBooking('AC Repairing & Service')}
+                    className={`relative w-full bg-white rounded-l-[48px] rounded-r-[20px] border transition-all duration-300 p-3 pr-4 flex items-center gap-3.5 ${
+                      index === 0 ? 'cursor-pointer' : ''
+                    } ${
+                      isHighlighted
+                        ? 'border-orange-300 shadow-[0_12px_28px_rgba(243,107,8,0.12)] -translate-y-1'
+                        : 'border-slate-200/90 shadow-[0_6px_20px_rgba(11,37,69,0.05)] hover:-translate-y-1 hover:shadow-md'
+                    }`}
+                  >
+                    {/* Top-Left Numbered Orange Circle Badge */}
+                    <div className="absolute -top-3.5 left-12 w-7 h-7 rounded-full bg-[#F36B08] text-white font-heading font-bold text-[13.5px] flex items-center justify-center shadow-md ring-2 ring-white z-10">
+                      {step.num}
+                    </div>
+
+                    {/* Soft Peach Icon Well */}
+                    <div className="w-16 h-16 rounded-full bg-[#FFF1E4] border border-[#FFE3CA] shrink-0 flex items-center justify-center">
+                      {step.icon}
+                    </div>
+
+                    {/* Step Title & Subtext */}
+                    <div className="py-1">
+                      <h3 className="font-heading font-bold text-[15.5px] text-[#0B2545] leading-tight">
+                        {step.title}
+                      </h3>
+                      <p className="mt-1 text-[12.5px] text-slate-600 leading-[1.38] font-medium">
+                        {step.desc}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Connecting Arrow Between Steps on Desktop */}
+                  {index < steps.length - 1 && (
+                    <div className="hidden lg:flex items-center justify-center absolute -right-[25px] top-1/2 -translate-y-1/2 z-10 text-[#1E3A5F]">
+                      <svg
+                        className="w-[18px] h-[18px] step-arrow-anim"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 12h15m-5-5l5 5-5 5" />
+                      </svg>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      );
+    }
+
+    /* ==========================================
+       VIDEO GALLERY SECTION (#gallery)
+    ========================================== */
+    function VideoGallerySection({ onOpenBooking }) {
+      const [headerRef, headerVisible] = useScrollReveal(0);
+      const [gridRef, gridVisible] = useScrollReveal(120);
+      const [playingId, setPlayingId] = useState(null);
+      const [mutedMap, setMutedMap] = useState({ v1: false, v2: false });
+      const [lightboxVideo, setLightboxVideo] = useState(null);
+      const videoRefs = useRef({});
+
+      const videos = [
+        {
+          id: 'v1',
+          badge: 'Live Repair Showcase #1',
+          serviceTag: 'AC & Cooling Inspection',
+          title: 'On-Site Appliance Repair & Testing',
+          desc: 'Real doorstep fault diagnosis, genuine component check, and performance testing by our technician.',
+          bookingService: 'AC Repairing & Service',
+          url: 'https://res.cloudinary.com/dm2qaizh9/video/upload/v1798559140/WhatsApp_Video_2026-12-26_at_9.45.54_AM_nmtw4n.mp4',
+        },
+        {
+          id: 'v2',
+          badge: 'Live Repair Showcase #2',
+          serviceTag: 'Expert Doorstep Servicing',
+          title: 'Complete Home Appliance Servicing',
+          desc: 'Clean, transparent, and professional repair work carried out right at the customer’s home.',
+          bookingService: 'Refrigerator Repairing',
+          url: 'https://res.cloudinary.com/dm2qaizh9/video/upload/v1798559139/WhatsApp_Video_2026-12-26_at_9.48.24_AM_a8hz77.mp4',
+        },
+      ];
+
+      const handlePlayToggle = (id) => {
+        const currentVideo = videoRefs.current[id];
+        if (!currentVideo) return;
+
+        // Pause all other videos so audio never overlaps
+        Object.entries(videoRefs.current).forEach(([key, vid]) => {
+          if (key !== id && vid && !vid.paused) {
+            vid.pause();
+          }
+        });
+
+        if (currentVideo.paused) {
+          currentVideo.play().catch(() => {});
+          setPlayingId(id);
+        } else {
+          currentVideo.pause();
+          setPlayingId(null);
+        }
+      };
+
+      const handleVideoPlayEvent = (id) => {
+        Object.entries(videoRefs.current).forEach(([key, vid]) => {
+          if (key !== id && vid && !vid.paused) {
+            vid.pause();
+          }
+        });
+        setPlayingId(id);
+      };
+
+      const handleVideoPauseEvent = (id) => {
+        setPlayingId((prev) => (prev === id ? null : prev));
+      };
+
+      const toggleMute = (e, id) => {
+        e.stopPropagation();
+        const vid = videoRefs.current[id];
+        if (!vid) return;
+        const nextMuted = !vid.muted;
+        vid.muted = nextMuted;
+        setMutedMap((prev) => ({ ...prev, [id]: nextMuted }));
+      };
+
+      const openLightbox = (e, item) => {
+        e.stopPropagation();
+        Object.values(videoRefs.current).forEach((vid) => {
+          if (vid && !vid.paused) vid.pause();
+        });
+        setPlayingId(null);
+        setLightboxVideo(item);
+      };
+
+      return (
+        <section id="gallery" className="pt-4 pb-12 px-4 sm:px-6 lg:px-8 max-w-[1220px] mx-auto">
+          {/* Section Header */}
+          <div
+            ref={headerRef}
+            className={`text-center max-w-2xl mx-auto mb-9 reveal-item ${
+              headerVisible ? 'is-visible' : ''
+            }`}
+          >
+            <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FFF0E3] border border-[#FFD9BA] text-[#F36B08] text-[12.5px] font-bold tracking-wide uppercase mb-2.5">
+              <span className="w-2 h-2 rounded-full bg-[#F36B08] animate-pulse" />
+              Real Work Videos
+            </div>
+            <br />
+            <h2 className="font-heading font-extrabold text-[28px] sm:text-[35px] text-[#0B2545] tracking-tight inline-block relative">
+              Our Work <span className="text-[#F36B08]">Gallery</span>
+              <span className="block w-28 mx-auto -mt-1">
+                <OrangeSwoosh className="w-full" />
+              </span>
+            </h2>
+            <p className="mt-2 text-slate-600 text-[14.5px] sm:text-[15.5px] font-medium">
+              Watch real doorstep appliance repair &amp; maintenance videos by Priyanshu Home Service technicians.
+            </p>
+          </div>
+
+          {/* 2 Video Showcase Cards */}
+          <div
+            ref={gridRef}
+            className={`grid grid-cols-1 md:grid-cols-2 gap-7 reveal-item ${
+              gridVisible ? 'is-visible' : ''
+            }`}
+          >
+            {videos.map((item) => {
+              const isPlaying = playingId === item.id;
+              const isMuted = !!mutedMap[item.id];
+
+              return (
+                <div
+                  key={item.id}
+                  className="group bg-white rounded-[20px] border border-slate-200/90 shadow-[0_10px_30px_rgba(11,37,69,0.07)] hover:shadow-[0_20px_42px_rgba(11,37,69,0.14)] hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col"
+                >
+                  {/* Video Studio Stage */}
+                  <div className="p-3 pb-0">
+                    <div className="relative h-[340px] sm:h-[385px] rounded-[15px] overflow-hidden bg-gradient-to-br from-[#061A33] via-[#0B2B52] to-[#071D38] flex items-center justify-center">
+                      {/* Ambient Decorative Studio Glow */}
+                      <div className="pointer-events-none absolute -top-16 -left-16 w-48 h-48 rounded-full bg-sky-400/15 blur-2xl" />
+                      <div className="pointer-events-none absolute -bottom-16 -right-16 w-48 h-48 rounded-full bg-orange-500/15 blur-2xl" />
+
+                      {/* Top Left Live Badge */}
+                      <div className="absolute top-3.5 left-3.5 z-20 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0B2545]/80 backdrop-blur-md border border-white/15 text-white text-[11.5px] font-semibold shadow-sm pointer-events-none">
+                        <span
+                          className={`w-2 h-2 rounded-full ${
+                            isPlaying ? 'bg-[#18A947] animate-ping' : 'bg-[#F36B08]'
+                          }`}
+                        />
+                        <span>{item.badge}</span>
+                      </div>
+
+                      {/* Top Right Quick Controls (Mute + Fullscreen Lightbox) */}
+                      <div className="absolute top-3.5 right-3.5 z-20 flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={(e) => toggleMute(e, item.id)}
+                          title={isMuted ? 'Unmute Video' : 'Mute Video'}
+                          className="w-8 h-8 rounded-full bg-[#0B2545]/80 hover:bg-[#F36B08] backdrop-blur-md border border-white/15 text-white flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          {isMuted ? (
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                            </svg>
+                          ) : (
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                            </svg>
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={(e) => openLightbox(e, item)}
+                          title="Open Large View"
+                          className="w-8 h-8 rounded-full bg-[#0B2545]/80 hover:bg-[#F36B08] backdrop-blur-md border border-white/15 text-white flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                          </svg>
+                        </button>
+                      </div>
+
+                      {/* Actual Cloudinary MP4 Video */}
+                      <video
+                        ref={(el) => {
+                          videoRefs.current[item.id] = el;
+                        }}
+                        src={item.url}
+                        poster={item.url.replace(/\.mp4$/i, '.jpg')}
+                        controls={isPlaying}
+                        playsInline
+                        preload="metadata"
+                        onPlay={() => handleVideoPlayEvent(item.id)}
+                        onPause={() => handleVideoPauseEvent(item.id)}
+                        onEnded={() => handleVideoPauseEvent(item.id)}
+                        className="relative z-10 w-full h-full object-contain bg-transparent"
+                      />
+
+                      {/* Custom Play Overlay when Paused */}
+                      {!isPlaying && (
+                        <div
+                          onClick={() => handlePlayToggle(item.id)}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`Play ${item.title}`}
+                          onKeyDown={(e) => e.key === 'Enter' && handlePlayToggle(item.id)}
+                          className="absolute inset-0 z-15 bg-gradient-to-t from-[#06182E]/75 via-[#0B2545]/20 to-transparent flex flex-col items-center justify-center cursor-pointer transition-opacity duration-300"
+                        >
+                          <div className="relative flex items-center justify-center">
+                            <span className="absolute w-20 h-20 rounded-full bg-[#F36B08]/35 animate-ping" />
+                            <span className="relative w-16 h-16 rounded-full bg-[#F36B08] group-hover:bg-[#DD5D00] text-white shadow-[0_10px_28px_rgba(243,107,8,0.55)] flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
+                              <svg className="w-7 h-7 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z" />
+                              </svg>
+                            </span>
+                          </div>
+                          <span className="mt-3 px-3.5 py-1 rounded-full bg-white/95 text-[#0B2545] font-heading font-bold text-xs shadow-md">
+                            Tap to Watch Repair Video
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Card Footer Info + CTA */}
+                  <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 flex-1">
+                    <div>
+                      <span className="inline-block text-[11.5px] font-bold uppercase tracking-wider text-[#18A947] bg-green-50 border border-green-200/80 px-2.5 py-0.5 rounded-full mb-1.5">
+                        ✓ {item.serviceTag}
+                      </span>
+                      <h3 className="font-heading font-bold text-[18.5px] text-[#0B2545] group-hover:text-[#F36B08] transition-colors">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1 text-[13.5px] text-slate-600 leading-[1.48] font-medium">
+                        {item.desc}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onOpenBooking(item.bookingService)}
+                      className="btn-shine shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[11px] bg-[#FFF0E3] hover:bg-[#F36B08] text-[#F36B08] hover:text-white font-heading font-bold text-[13.5px] transition-all duration-200 cursor-pointer"
+                    >
+                      <span>Book Now</span>
+                      <span>→</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Fullscreen Cinema Lightbox Modal */}
+          {lightboxVideo && (
+            <div
+              className="fixed inset-0 z-50 bg-[#041224]/85 backdrop-blur-md flex items-center justify-center p-4"
+              onClick={() => setLightboxVideo(null)}
+            >
+              <div
+                className="relative w-full max-w-3xl bg-[#071D38] rounded-2xl border border-white/15 shadow-2xl overflow-hidden"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="px-5 py-3.5 bg-[#0B2545] border-b border-white/10 flex items-center justify-between text-white">
+                  <div>
+                    <span className="text-[11px] uppercase tracking-wider text-orange-300 font-bold block">
+                      {lightboxVideo.badge}
+                    </span>
+                    <h4 className="font-heading font-bold text-base sm:text-lg">
+                      {lightboxVideo.title}
+                    </h4>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxVideo(null)}
+                    className="w-8 h-8 rounded-full bg-white/10 hover:bg-[#F36B08] text-white flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <div className="bg-black flex items-center justify-center max-h-[78vh]">
+                  <video
+                    src={lightboxVideo.url}
+                    controls
+                    autoPlay
+                    playsInline
+                    className="w-full max-h-[75vh] object-contain"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+      );
+    }
+
+    /* ==========================================
+       BOTTOM CTA BANNER (#contact)
+    ========================================== */
+    function BottomCTABanner() {
+      const [ctaRef, ctaVisible] = useScrollReveal(80);
+
+      return (
+        <section id="contact" className="px-4 sm:px-6 lg:px-8 max-w-[1220px] mx-auto pb-10">
+          <div
+            ref={ctaRef}
+            className={`relative overflow-hidden rounded-[20px] bg-gradient-to-r from-[#07284E] via-[#0C3869] to-[#082C54] px-6 sm:px-10 lg:px-14 py-7 sm:py-8 shadow-[0_18px_40px_rgba(7,40,78,0.26)] reveal-item ${
+              ctaVisible ? 'is-visible' : ''
+            }`}
+          >
+            {/* Subtle Radial Glow */}
+            <div className="pointer-events-none absolute -right-16 -top-16 w-72 h-72 rounded-full bg-sky-400/10 blur-2xl" />
+
+            <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-7">
+              {/* Left Watermark Crossed Tools + Headline */}
+              <div className="flex items-center gap-6 sm:gap-8 text-center sm:text-left">
+                {/* Large Crossed Wrench & Screwdriver Watermark Graphic */}
+                <div className="hidden sm:flex shrink-0 text-[#3B618C]/65">
+                  <svg viewBox="0 0 88 88" className="w-20 h-20" fill="currentColor">
+                    {/* Diagonal Wrench */}
+                    <path d="M68.4 19.6a16 16 0 0 0-19.5 2.4c-3.9 3.9-4.9 9.7-3 14.6L17.6 64.9a6.5 6.5 0 0 0 9.2 9.2l28.3-28.3c4.9 1.9 10.7.9 14.6-3a16 16 0 0 0 2.4-19.5l-9.2 9.2-6.8-1.9-1.9-6.8 9.2-9.2z" />
+                    {/* Diagonal Screwdriver */}
+                    <path d="M16.5 14.2L12 18.7l7.8 9.5 4.2-4.2-7.5-9.8zm10.2 12.7l-3.8 3.8 18.6 18.6 3.8-3.8-18.6-18.6zm23.5 17.5l-6 6c-1.2 1.2-1.2 3.1 0 4.2l17.4 17.4c2.4 2.4 6.3 2.4 8.7 0l1.9-1.9c2.4-2.4 2.4-6.3 0-8.7L54.4 44.4c-1.1-1.2-3-1.2-4.2 0z" />
+                  </svg>
+                </div>
+
+                <div>
+                  <h2 className="font-heading font-extrabold text-white text-[24px] sm:text-[31px] leading-tight tracking-tight">
+                    Need Appliance Repair at Home?
+                  </h2>
+                  <p className="mt-2 text-slate-200 text-[14.5px] sm:text-[16px] leading-[1.5] max-w-xl font-medium">
+                    Book Priyanshu Home Service now and get expert repair
+                    <br className="hidden sm:inline" /> for AC, Refrigerator &amp; Microwave at your doorstep.
+                  </p>
+                </div>
+              </div>
+
+              {/* Right Stacked Action Pill Buttons */}
+              <div className="w-full sm:w-auto flex flex-col gap-3 min-w-[290px] sm:min-w-[330px]">
+                <a
+                  href="tel:+917417423626"
+                  className="btn-shine whitespace-nowrap flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-[12px] bg-[#FF7700] hover:bg-[#E86900] text-white font-heading font-bold text-[15.5px] sm:text-[16px] shadow-[0_8px_20px_rgba(255,119,0,0.34)] hover:-translate-y-0.5 transition-all duration-200 active:scale-95"
+                >
+                  <PhoneIcon className="w-5 h-5 shrink-0" />
+                  <span>Call Now: +91 7417 423 626</span>
+                </a>
+
+                <a
+                  href="https://wa.me/917417423626?text=Hello%20Priyanshu%20Home%20Service!%20I%20need%20doorstep%20appliance%20repair."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-shine whitespace-nowrap flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-[12px] bg-[#1BB34A] hover:bg-[#15993E] text-white font-heading font-bold text-[15.5px] sm:text-[16px] shadow-[0_8px_20px_rgba(27,179,74,0.3)] hover:-translate-y-0.5 transition-all duration-200 active:scale-95"
+                >
+                  <WhatsAppIcon className="w-5 h-5 shrink-0" />
+                  <span>WhatsApp: +91 7417 423 626</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Minimal Clean Footer Strip */}
+          <footer className="mt-6 pt-4 border-t border-slate-200/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <BrandLogo size="sm" />
+              <span className="text-slate-300">|</span>
+              <span>Fast Doorstep Appliance Repair</span>
+              <span className="text-slate-300">|</span>
+              <a href="tel:+917417423626" className="font-semibold text-[#0B2545] hover:text-[#F36B08] transition-colors">
+                +91 7417 423 626
+              </a>
+            </div>
+            <p>© {new Date().getFullYear()} Priyanshu Home Service. All rights reserved.</p>
+          </footer>
+        </section>
+      );
+    }
+
+    /* ==========================================
+       INTERACTIVE BOOKING MODAL (Redirects to WhatsApp +91 7417 423 626)
+    ========================================== */
+    function BookingModal({ isOpen, initialService, onClose }) {
+      const BOOKING_WHATSAPP_NUMBER = '917417423626'; // +91 7417 423 626
+      const [appliance, setAppliance] = useState(initialService || 'AC Repairing & Service');
+      const [issue, setIssue] = useState('');
+      const [name, setName] = useState('');
+      const [phone, setPhone] = useState('');
+      const [address, setAddress] = useState('');
+      const [submitted, setSubmitted] = useState(false);
+
+      useEffect(() => {
+        if (initialService) setAppliance(initialService);
+        setSubmitted(false);
+      }, [initialService, isOpen]);
+
+      if (!isOpen) return null;
+
+      const issueSuggestions = {
+        'AC Repairing & Service': ['Not Cooling', 'Gas Filling', 'AC Installation', 'Jet Cleaning / Service'],
+        'Refrigerator Repairing': ['Not Cooling', 'Gas Leak', 'Compressor Issue', 'Water Leakage'],
+        'Microwave Repairing': ['Not Heating', 'Turntable Not Spinning', 'Touchpad / PCB Issue', 'Sparking Sound'],
+      };
+
+      const chips = issueSuggestions[appliance] || issueSuggestions['AC Repairing & Service'];
+
+      const buildWhatsAppBookingUrl = () => {
+        const messageLines = [
+          `*New Repair Service Booking - Priyanshu Home Service*`,
+          `----------------------------------`,
+          `*Service:* ${appliance}`,
+          `*Problem / Issue:* ${issue.trim() || 'General Inspection & Repair'}`,
+          `*Customer Name:* ${name.trim() || 'Customer'}`,
+          `*Mobile Number:* ${phone.trim() || 'N/A'}`,
+          `*Doorstep Address:* ${address.trim() || 'Doorstep Visit'}`,
+          `----------------------------------`,
+          `Please confirm technician visit at my address.`
+        ];
+        return `https://wa.me/${BOOKING_WHATSAPP_NUMBER}?text=${encodeURIComponent(messageLines.join('\n'))}`;
+      };
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        const waUrl = buildWhatsAppBookingUrl();
+        setSubmitted(true);
+        const newWin = window.open(waUrl, '_blank', 'noopener,noreferrer');
+        if (!newWin) {
+          window.location.href = waUrl;
+        }
+      };
+
+      return (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B2545]/60 backdrop-blur-xs animate-[fadeIn_0.2s_ease-out]"
+          onClick={onClose}
+        >
+          <div
+            className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="bg-gradient-to-r from-[#0B2545] to-[#123B6D] px-6 py-4 flex items-center justify-between text-white">
+              <div>
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-orange-300">
+                  Same-Day Doorstep Visit
+                </span>
+                <h3 className="font-heading font-bold text-lg">Book a Repair Service</h3>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            {submitted ? (
+              <div className="p-6 sm:p-7 text-center">
+                <div className="w-15 h-15 mx-auto rounded-full bg-green-100 text-[#18A947] flex items-center justify-center mb-3.5">
+                  <WhatsAppIcon className="w-8 h-8" />
+                </div>
+                <h4 className="font-heading font-bold text-xl text-[#0B2545]">
+                  Redirecting to WhatsApp...
+                </h4>
+                <p className="mt-1.5 text-xs sm:text-sm text-slate-600">
+                  Your booking details have been prepared for WhatsApp <strong className="text-[#0B2545]">+91 7417 423 626</strong>.
+                </p>
+
+                {/* Filled Form Summary */}
+                <div className="mt-4 text-left bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 text-xs space-y-1.5 text-slate-700">
+                  <div><strong className="text-[#0B2545]">Service:</strong> {appliance}</div>
+                  <div><strong className="text-[#0B2545]">Issue:</strong> {issue.trim() || 'General Inspection & Repair'}</div>
+                  <div><strong className="text-[#0B2545]">Name:</strong> {name}</div>
+                  <div><strong className="text-[#0B2545]">Mobile:</strong> {phone}</div>
+                  <div><strong className="text-[#0B2545]">Address:</strong> {address}</div>
+                </div>
+
+                <div className="mt-5 flex flex-col gap-2.5">
+                  <a
+                    href={buildWhatsAppBookingUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-shine w-full py-3 rounded-xl bg-[#18A947] hover:bg-[#138F3B] text-white font-heading font-semibold text-sm flex items-center justify-center gap-2 shadow-md"
+                  >
+                    <WhatsAppIcon className="w-4.5 h-4.5" />
+                    Open WhatsApp (+91 7417 423 626)
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setSubmitted(false)}
+                    className="w-full py-2.5 rounded-xl border border-slate-200 text-[#0B2545] font-semibold text-xs hover:bg-slate-50 cursor-pointer"
+                  >
+                    ← Edit Booking Details
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1.5">
+                    Select Appliance
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { label: 'AC Repair', full: 'AC Repairing & Service' },
+                      { label: 'Refrigerator', full: 'Refrigerator Repairing' },
+                      { label: 'Microwave', full: 'Microwave Repairing' },
+                    ].map((opt) => (
+                      <button
+                        type="button"
+                        key={opt.full}
+                        onClick={() => {
+                          setAppliance(opt.full);
+                          setIssue('');
+                        }}
+                        className={`py-2 px-2 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                          appliance === opt.full
+                            ? 'bg-orange-50 border-[#F36B08] text-[#F36B08]'
+                            : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Quick Problem Chips + Custom Issue Input */}
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1.5">
+                    Problem / Issue
+                  </label>
+                  <div className="flex flex-wrap gap-1.5 mb-2">
+                    {chips.map((c) => (
+                      <button
+                        type="button"
+                        key={c}
+                        onClick={() => setIssue(c)}
+                        className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                          issue === c
+                            ? 'bg-[#0B2545] text-white border-[#0B2545]'
+                            : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300'
+                        }`}
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    type="text"
+                    value={issue}
+                    onChange={(e) => setIssue(e.target.value)}
+                    placeholder="Select above or describe appliance issue..."
+                    className="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#F36B08]"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Your Name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Enter full name"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#F36B08]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Mobile Number *</label>
+                    <input
+                      type="tel"
+                      required
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="10-digit mobile no."
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#F36B08]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Doorstep Address / Area *</label>
+                  <input
+                    type="text"
+                    required
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="House no., Colony / Area, Landmark"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#F36B08]"
+                  />
+                </div>
+
+                <div className="pt-1">
+                  <button
+                    type="submit"
+                    className="btn-shine w-full py-3.5 px-4 rounded-xl bg-[#18A947] hover:bg-[#138F3B] text-white font-heading font-bold text-sm shadow-[0_8px_20px_rgba(24,169,71,0.3)] flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98"
+                  >
+                    <WhatsAppIcon className="w-5 h-5" />
+                    <span>Submit &amp; Send on WhatsApp →</span>
+                  </button>
+                  <p className="mt-2 text-center text-[11.5px] text-slate-500 font-medium">
+                    Sends filled details directly to <strong className="text-[#0B2545]">+91 7417 423 626</strong>
+                  </p>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    /* ==========================================
+       BACK TO TOP SMOOTH BUTTON
+    ========================================== */
+    function BackToTopButton() {
+      const [show, setShow] = useState(false);
+
+      useEffect(() => {
+        const onScroll = () => setShow(window.scrollY > 360);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+      }, []);
+
+      return (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Scroll to top"
+          className={`fixed bottom-5 right-5 z-40 w-11 h-11 rounded-full bg-[#0B2545] hover:bg-[#F36B08] text-white shadow-lg flex items-center justify-center transition-all duration-300 cursor-pointer ${
+            show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6 pointer-events-none'
+          }`}
+        >
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" />
+          </svg>
+        </button>
+      );
+    }
+
+    /* ==========================================
+       MAIN APP COMPONENT
+    ========================================== */
+    function App() {
+      const [activeSection, setActiveSection] = useState('home');
+      const [bookingModal, setBookingModal] = useState({ open: false, service: 'AC Repairing & Service' });
+
+      // Active section scroll spy for smooth orange underline in Navbar
+      useEffect(() => {
+        const sectionIds = ['home', 'services', 'about', 'why-choose-us', 'gallery', 'contact'];
+        const handleScrollSpy = () => {
+          const scrollPos = window.scrollY + 160;
+          if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 80) {
+            setActiveSection('contact');
+            return;
+          }
+          for (let i = sectionIds.length - 1; i >= 0; i--) {
+            const el = document.getElementById(sectionIds[i]);
+            if (el && el.offsetTop <= scrollPos) {
+              setActiveSection(sectionIds[i]);
+              break;
+            }
+          }
+        };
+        window.addEventListener('scroll', handleScrollSpy, { passive: true });
+        return () => window.removeEventListener('scroll', handleScrollSpy);
+      }, []);
+
+      const openBooking = useCallback((serviceName) => {
+        setBookingModal({ open: true, service: serviceName || 'AC Repairing & Service' });
+      }, []);
+
+      const closeBooking = useCallback(() => {
+        setBookingModal((prev) => ({ ...prev, open: false }));
+      }, []);
+
+      return (
+        <div className="min-h-screen flex flex-col bg-[#FAFBFD]">
+          <Navbar activeSection={activeSection} onOpenBooking={openBooking} />
+
+          <main className="flex-1">
+            <HeroSection onOpenBooking={openBooking} />
+            <ServicesSection onOpenBooking={openBooking} />
+            <WhyChooseUsStrip />
+            <HowItWorksSection onOpenBooking={openBooking} />
+            <VideoGallerySection onOpenBooking={openBooking} />
+            <BottomCTABanner />
+          </main>
+
+          <BookingModal
+            isOpen={bookingModal.open}
+            initialService={bookingModal.service}
+            onClose={closeBooking}
+          />
+
+          <BackToTopButton />
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
